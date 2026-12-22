@@ -1,3 +1,4 @@
+import { ValidationError, NotFoundError, NetworkError } from "./errors.js";
 
 class WeatherService {
     constructor(fetchImpl = fetch) {
@@ -6,7 +7,7 @@ class WeatherService {
 
     async getWeather(city) {
         if (typeof city !== "string" || !city.trim()) {
-            throw new Error("Please enter a valid city name.");
+            throw new ValidationError("Please enter a valid city name.");
         }
 
         try {
@@ -15,13 +16,13 @@ class WeatherService {
             const geoResponse = await this.fetchImpl(geoURL);
 
             if (!geoResponse.ok) {
-                throw new Error("Unable to fetch city information.");
+                throw new NetworkError("Unable to fetch city information.");
             }
 
             const geoData = await geoResponse.json();
 
             if (!geoData.results || geoData.results.length === 0) {
-                throw new Error("City not found.");
+                throw new NotFoundError("City not found.");
             }
 
             const location = geoData.results[0];
@@ -32,14 +33,14 @@ class WeatherService {
             const weatherResponse = await this.fetchImpl(weatherURL);
 
             if (!weatherResponse.ok) {
-                throw new Error("Unable to fetch weather data.");
+                throw new NetworkError("Unable to fetch weather data.");
             }
 
             const weatherData = await weatherResponse.json();
 
             if (!weatherData.current ||
                 typeof weatherData.current.temperature_2m !== "number") {
-                throw new Error("Invalid weather response.");
+                throw new NetworkError("Invalid weather response.");
             }
 
             return {
@@ -53,7 +54,7 @@ class WeatherService {
 
         } catch (error) {
             if (error instanceof TypeError) {
-                throw new Error("Network error. Check your internet connection.");
+                throw new NetworkError("Network error. Check your internet connection.");
             }
 
             throw error;

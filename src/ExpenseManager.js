@@ -1,3 +1,4 @@
+import { ValidationError, NotFoundError } from "./errors.js";
 
 class ExpenseManager {
     #expenses = [];
@@ -5,11 +6,11 @@ class ExpenseManager {
 
     addExpense(description, amount) {
         if (typeof description !== "string" || description.trim().length < 2) {
-            throw new Error("Description must contain at least 2 characters.");
+            throw new ValidationError("Description must contain at least 2 characters.");
         }
 
         if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
-            throw new Error("Amount must be a positive number.");
+            throw new ValidationError("Amount must be a positive number.");
         }
 
         const expense = {
@@ -34,7 +35,7 @@ class ExpenseManager {
         const index = this.#expenses.findIndex(expense => expense.id === id);
 
         if (index === -1) {
-            throw new Error("Expense not found.");
+            throw new NotFoundError("Expense not found.");
         }
 
         return this.#expenses.splice(index, 1)[0];
